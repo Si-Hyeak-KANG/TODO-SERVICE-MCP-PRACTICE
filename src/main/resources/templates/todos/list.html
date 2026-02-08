@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>할 일 목록</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+            text-align: center;
+            font-size: 2.5em;
+        }
+
+        .header-actions {
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-block;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+            padding: 8px 16px;
+            font-size: 14px;
+        }
+
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+
+        .btn-edit {
+            background: #3498db;
+            color: white;
+            padding: 8px 16px;
+            font-size: 14px;
+        }
+
+        .btn-edit:hover {
+            background: #2980b9;
+        }
+
+        .todo-list {
+            list-style: none;
+        }
+
+        .todo-item {
+            background: #f8f9fa;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .todo-item:hover {
+            border-color: #667eea;
+            transform: translateX(5px);
+        }
+
+        .todo-item.completed {
+            background: #e8f5e9;
+            opacity: 0.7;
+        }
+
+        .todo-content {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .checkbox-wrapper {
+            display: flex;
+            align-items: center;
+        }
+
+        input[type="checkbox"] {
+            width: 24px;
+            height: 24px;
+            cursor: pointer;
+            accent-color: #667eea;
+        }
+
+        .todo-text {
+            flex: 1;
+        }
+
+        .todo-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .todo-item.completed .todo-title {
+            text-decoration: line-through;
+            color: #999;
+        }
+
+        .todo-description {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .todo-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .empty-state svg {
+            width: 100px;
+            height: 100px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .empty-state p {
+            font-size: 18px;
+            margin-bottom: 20px;
+        }
+
+        /* 모달 스타일 */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            max-width: 400px;
+            width: 90%;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            margin-bottom: 20px;
+        }
+
+        .modal-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .modal-message {
+            font-size: 16px;
+            color: #666;
+            line-height: 1.5;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 25px;
+        }
+
+        .modal-btn {
+            flex: 1;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+
+        .modal-btn-cancel {
+            background: #f8f9fa;
+            color: #333;
+        }
+
+        .modal-btn-cancel:hover {
+            background: #e9ecef;
+        }
+
+        .modal-btn-confirm {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .modal-btn-confirm:hover {
+            background: #c0392b;
+        }
+    </style>
+</head>
+<body>
+    <!-- 삭제 확인 모달 -->
+    <div id="deleteModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">⚠️ 삭제 확인</div>
+                <div class="modal-message">정말 이 할 일을 삭제하시겠습니까?<br>삭제된 항목은 복구할 수 없습니다.</div>
+            </div>
+            <div class="modal-actions">
+                <button class="modal-btn modal-btn-cancel" onclick="closeDeleteModal()">취소</button>
+                <button class="modal-btn modal-btn-confirm" onclick="confirmDelete()">삭제</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <h1>📝 나의 할 일 목록</h1>
+        
+        <div class="header-actions">
+            <a th:href="@{/todos/create}" class="btn btn-primary">+ 새 할 일 추가</a>
+        </div>
+
+        <div th:if="${#lists.isEmpty(todos)}" class="empty-state">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+            </svg>
+            <p>아직 할 일이 없습니다!</p>
+            <p>첫 번째 할 일을 추가해보세요.</p>
+        </div>
+
+        <ul class="todo-list" th:if="${!#lists.isEmpty(todos)}">
+            <li th:each="todo : ${todos}" 
+                th:class="${todo.isDone} ? 'todo-item completed' : 'todo-item'">
+                
+                <div class="todo-content">
+                    <div class="checkbox-wrapper">
+                        <form th:action="@{/todos/{id}/toggle(id=${todo.id})}" method="post" style="margin: 0;">
+                            <input type="checkbox" 
+                                   th:checked="${todo.isDone}"
+                                   onchange="this.form.submit()">
+                        </form>
+                    </div>
+                    
+                    <div class="todo-text">
+                        <div class="todo-title" th:text="${todo.title}">할 일 제목</div>
+                        <div class="todo-description"
+                             th:if="${todo.description != null && !#strings.isEmpty(todo.description)}"
+                             th:text="${todo.description}">
+                            할 일 설명
+                        </div>
+                    </div>
+                </div>
+
+                <div class="todo-actions">
+                    <a th:href="@{/todos/{id}/edit(id=${todo.id})}" class="btn btn-edit">
+                        수정
+                    </a>
+                    <button type="button"
+                            class="btn btn-danger"
+                            th:data-todo-id="${todo.id}"
+                            th:data-todo-title="${todo.title}"
+                            onclick="showDeleteModal(this)">
+                        삭제
+                    </button>
+                </div>
+            </li>
+        </ul>
+    </div>
+
+    <script>
+        let todoIdToDelete = null;
+
+        function showDeleteModal(button) {
+            todoIdToDelete = button.getAttribute('data-todo-id');
+            const todoTitle = button.getAttribute('data-todo-title');
+
+            // 모달 메시지 업데이트
+            const modalMessage = document.querySelector('.modal-message');
+            modalMessage.innerHTML = `"${todoTitle}"을(를) 정말 삭제하시겠습니까?<br>삭제된 항목은 복구할 수 없습니다.`;
+
+            // 모달 표시
+            document.getElementById('deleteModal').classList.add('show');
+        }
+
+        function closeDeleteModal() {
+            document.getElementById('deleteModal').classList.remove('show');
+            todoIdToDelete = null;
+        }
+
+        function confirmDelete() {
+            if (todoIdToDelete) {
+                // 폼 생성 및 제출
+                const form = document.createElement('form');
+                form.method = 'POST';
+                form.action = '/todos/' + todoIdToDelete + '/delete';
+                document.body.appendChild(form);
+                form.submit();
+            }
+        }
+
+        // 모달 배경 클릭 시 닫기
+        document.getElementById('deleteModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeDeleteModal();
+            }
+        });
+
+        // ESC 키로 모달 닫기
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeDeleteModal();
+            }
+        });
+    </script>
+</body>
+</html>
