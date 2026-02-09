@@ -16,5 +16,9 @@ class Todo(
     var description: String? = null,
 
     @Column(nullable = false)
-    var isDone: Boolean = false
+    var isDone: Boolean = false,
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id", nullable = false)
+    var user: User
 )

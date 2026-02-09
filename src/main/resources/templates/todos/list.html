@@ -272,6 +272,57 @@
         .modal-btn-confirm:hover {
             background: #c0392b;
         }
+
+        /* 사용자 정보 헤더 */
+        .user-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 18px;
+        }
+
+        .user-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .user-greeting {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .btn-logout {
+            background: #6c757d;
+            color: white;
+            padding: 8px 16px;
+            font-size: 14px;
+        }
+
+        .btn-logout:hover {
+            background: #5a6268;
+        }
     </style>
 </head>
 <body>
@@ -290,6 +341,18 @@
     </div>
 
     <div class="container">
+        <!-- 사용자 정보 헤더 -->
+        <div class="user-header">
+            <div class="user-info">
+                <div class="user-avatar" th:text="${#strings.substring(userNickname, 0, 1)}">U</div>
+                <div>
+                    <div class="user-name" th:text="${userNickname}">사용자</div>
+                    <div class="user-greeting">님, 환영합니다! 👋</div>
+                </div>
+            </div>
+            <a th:href="@{/logout}" class="btn btn-logout">로그아웃</a>
+        </div>
+
         <h1>📝 나의 할 일 목록</h1>
         
         <div class="header-actions">
